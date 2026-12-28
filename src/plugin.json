@@ -1,0 +1,14 @@
+{
+  "name": "band-transcriber",
+  "version": "1.0.0-rc.5",
+  "description": "乐队录音听写、独立审谱、GP 与 A4 总分谱、本地合奏和分轨试听。",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "BandTranscriber",
+    "shortDescription": "本地乐队听写与审谱",
+    "category": "Productivity",
+    "defaultPrompt": [
+      "请用乐队扒谱技能检查这份母稿的演奏动作。"
+    ]
+  }
+}
