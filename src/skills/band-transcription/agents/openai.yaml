@@ -1,6 +1,0 @@
-interface:
-  display_name: "乐队扒谱"
-  short_description: "从指定录音听写乐队总分谱，复核演奏动作并生成回听"
-  default_prompt: "使用 $band-transcription 确认版本后先上网找扒谱工程，独立听原混后逐份审核，复用可靠内容并补扒，再生成谱件和回听。"
-policy:
-  allow_implicit_invocation: true

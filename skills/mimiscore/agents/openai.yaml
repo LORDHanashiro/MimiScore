@@ -1,0 +1,6 @@
+interface:
+  display_name: "MimiScore"
+  short_description: "完整扒谱必须使用能听音频、看图像的多模态 AI。推荐 Codex + GPT-6.3 Astra"
+  default_prompt: "使用 $mimiscore 制作乐队谱。推荐沿用开发者的 Codex + GPT-6.3 Astra。完整扒谱必须使用多模态 AI。先确认能直接听音频、看图像，缺一就说明原因，暂停完整扒谱。独立听原混，交叉审谱后导出 GP、A4 总分谱和回听。"
+policy:
+  allow_implicit_invocation: true

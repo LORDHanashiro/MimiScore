@@ -1,5 +1,2 @@
-# Preserve the reviewed source bytes for deterministic archives.
-src/** -text
-README.md text eol=lf
-.gitattributes text eol=lf
-.gitignore text eol=lf
+# Preserve the reviewed source bytes on Windows and other Git clients.
+* -text

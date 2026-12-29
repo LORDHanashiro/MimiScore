@@ -1,0 +1,14 @@
+{
+  "name": "mimiscore",
+  "version": "1.1.0",
+  "description": "完整扒谱必须使用能直接听音频、看图像的多模态 AI。推荐沿用开发者的 Codex + GPT-6.3 Astra。支持乐队听写、独立审谱、GP、A4 总分谱和分轨回听。",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "MimiScore",
+    "shortDescription": "完整扒谱必须使用能听音频、看图像的多模态 AI。推荐 Codex + GPT-6.3 Astra",
+    "category": "Productivity",
+    "defaultPrompt": [
+      "请用 MimiScore 乐队扒谱技能。推荐沿用开发者的 Codex + GPT-6.3 Astra。完整扒谱必须使用能直接听音频、看图像的多模态 AI。缺一就说明原因，暂停完整扒谱。仅从已确认母稿导出时可直接使用本地工具。"
+    ]
+  }
+}
