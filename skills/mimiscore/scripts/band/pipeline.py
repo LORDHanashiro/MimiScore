@@ -4,7 +4,7 @@ import os,subprocess,sys,uuid,time,platform,collections
 from .model import dump,read,sha,hashobj,require,validate,Clock
 HERE=Path(__file__).resolve().parent
 SKILL=HERE.parents[1]
-VERSION='1.1.0'
+VERSION='1.1.1'
 STEPS={'export':['01_master','02_audio','03_gp','04_print'],'layout':['01_master','04_print'],
        'preview':['01_master','02_audio'],'gp':['01_master','03_gp']}
 def fingerprint():

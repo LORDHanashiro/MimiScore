@@ -6,7 +6,7 @@
 
 ## 安装和练习
 
-首次安装联网约 298 MiB，至少留 4 GiB 加歌曲空间。无需商业软件或 API 密钥。离线迁移和修复见[安装说明](../environment/README.md)。
+首次安装联网约 286.5 MiB，至少留 4 GiB 加歌曲空间。无需商业软件或 API 密钥。离线迁移和修复见[安装说明](../environment/README.md)。
 
 ~~~powershell
 $w = Join-Path $HOME 'MimiScore Work'

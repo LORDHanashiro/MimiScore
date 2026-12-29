@@ -5,6 +5,10 @@ description: 完整扒谱必须使用能直接听音频、看图像的多模态 
 
 # MimiScore · 乐队听写与制谱
 
+Free for personal, non-commercial use only. See [LICENSE](../../LICENSE).
+
+仅限个人非商业用途免费使用。详见[许可](../../LICENSE)。
+
 先确认用户要讨论、审查、续作还是制作。讨论时只回答问题。审查时保留原件。只做本轮获准的工作。发布、购买和上传材料需要单独授权。
 
 ## 先确认当前会话的能力

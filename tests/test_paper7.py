@@ -8,6 +8,8 @@ from unittest.mock import patch
 from xml.etree import ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/mimiscore/scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_pdf5 import cover_page, first_page, span_text
 from band import notation
 from band.model import validate
 from band.notation_xml import technique, verify_xml, write_xml
@@ -184,7 +186,6 @@ class PaperSeven(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get("BT_MUSESCORE"), "requires the supported MuseScore converter")
     def test_printed_bend_turns_and_ghost_position(self):
-        import pymupdf as pdf
         self.doc["bars"] = self.doc["bars"][:1]
         self.doc["tracks"] = self.doc["tracks"][:1]
         self.doc["events"] = self.doc["events"][:2]
@@ -198,18 +199,16 @@ class PaperSeven(unittest.TestCase):
         for name in ("kit", "full"):
             # In this one-bar study only the drum notes have filled quarter
             # heads. The sole pair of vector parentheses must enclose hit 2.
-            with pdf.open(next(self.out.glob(f"*/{name}.pdf"))) as book:
-                page = book[0]
-                heads = sorted(c[3][0] for span in page.get_texttrace()
-                               for c in span["chars"] if c[0] == 0xe0a4)
-                arcs = sorted(item["rect"].x0 for item in page.get_drawings()
-                              if [s[0] for s in item["items"]] == ["c", "c"])
-                self.assertEqual((len(heads), len(arcs)), (3, 2))
-                self.assertTrue(heads[0] < arcs[0] < heads[1] < arcs[1] < heads[2])
+            page = first_page(next(self.out.glob(f"*/{name}.pdf")))
+            heads = sorted(c[3][0] for span in page.get_texttrace()
+                           for c in span["chars"] if c[0] == 0xe0a4)
+            arcs = sorted(item["rect"].x0 for item in page.get_drawings()
+                          if [s[0] for s in item["items"]] == ["c", "c"])
+            self.assertEqual((len(heads), len(arcs)), (3, 2))
+            self.assertTrue(heads[0] < arcs[0] < heads[1] < arcs[1] < heads[2])
 
     @unittest.skipUnless(os.environ.get("BT_MUSESCORE"), "requires the supported MuseScore converter")
     def test_visible_marks_and_covered_ink(self):
-        import pymupdf as pdf
         proof = notation._proof
         saved = []
 
@@ -229,14 +228,13 @@ class PaperSeven(unittest.TestCase):
             self.assertEqual([m["text"] for m in page["visible_bends_slides"]], want)
             self.assertEqual(page["visible_legato"], [])
             if name != "low":
-                with pdf.open(next(self.out.glob(f"*/{name}.pdf"))) as book:
-                    self.assertIn("pre full rel.", book[0].get_text())
-                    self.assertEqual(book[0].get_text().count("\ue4a2"), 1)  # one staccato for the chord
+                printed = first_page(next(self.out.glob(f"*/{name}.pdf")))
+                text = "".join(span_text(s) for s in printed.get_texttrace())
+                self.assertIn("pre full rel.", text)
+                self.assertEqual(text.count("\ue4a2"), 1)  # one staccato for the chord
         rect = scores["lead"]["pages"][0]["visible_bends_slides"][1]["bbox_pt"]
         bad = self.out / "covered.pdf"
-        with pdf.open(next(self.out.glob("*/lead.pdf"))) as book:
-            book[0].draw_rect(rect, color=None, fill=(1, 1, 1))
-            book.save(bad)
+        cover_page(next(self.out.glob("*/lead.pdf")), bad, rect)
         with self.assertRaisesRegex(ValueError, "推弦"):
             proof(bad, *saved)
 

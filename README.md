@@ -1,4 +1,4 @@
-# MimiScore 1.1.0
+# MimiScore 1.1.1
 
 [English](#english) · [简体中文](#简体中文)
 
@@ -11,6 +11,12 @@ Transcribe band recordings and prepare sheet music with Codex on Windows. **Full
 MimiScore pairs a Codex Skill with local Windows tools to transcribe band recordings by ear. Listen to a whole phrase, then check how each musician plays it against the original recording.
 
 One editable master score produces a multitrack Guitar Pro file, MusicXML, MIDI, a full score and individual parts in A4 PDF format, and WAV playback of the full band and each track. Guitar and bass parts include both standard notation and TAB.
+
+### Personal use and sharing
+
+The [MimiScore Personal Non-Commercial License 1.0](LICENSE) permits free personal, non-commercial use and private modifications by individuals. You may share the complete, unmodified original package for free with all notices intact. Commercial use, including paid transcription services and selling scores, is prohibited.
+
+The source is publicly available. The license is not an OSI-approved open source license. [Third-party components](NOTICES.md) have their own licenses. Using MimiScore grants no automatic rights to music, recordings or generated files. Check your permissions before sharing any material.
 
 ### What your AI needs
 
@@ -25,13 +31,13 @@ The local tools run on Windows x64. You can run the demos and rebuild files from
 
 ### Choose a download
 
-Choose one ZIP from the **v1.1.0** release. In PowerShell, run `Get-FileHash -Algorithm SHA256` on your download and compare the result with `SHA256SUMS.txt`. The checksums cover only the three files listed here.
+Choose one ZIP from the **v1.1.1** release. In PowerShell, run `Get-FileHash -Algorithm SHA256` on your download and compare the result with `SHA256SUMS.txt`. The checksums cover only the three files listed here.
 
 | File | Use it for |
 |---|---|
-| `MimiScore-Windows-1.1.0.zip` | First-time use. Run the demo below or give Codex the standalone Skill. |
-| `MimiScore-Plugin-1.1.0.zip` | Installing the local Codex plugin `mimiscore@mimiscore-local`. |
-| `MimiScore-Source-1.1.0.zip` | Development, tests and reproducible builds. Contains the source at the v1.1.0 release commit. |
+| `MimiScore-Windows-1.1.1.zip` | First-time use. Run the demo below or give Codex the standalone Skill. |
+| `MimiScore-Plugin-1.1.1.zip` | Installing the local Codex plugin `mimiscore@mimiscore-local`. |
+| `MimiScore-Source-1.1.1.zip` | Development, tests and reproducible builds. Contains the source at the v1.1.1 release commit. |
 
 | Task | Where to start |
 |---|---|
@@ -42,6 +48,11 @@ Choose one ZIP from the **v1.1.0** release. In PowerShell, run `Get-FileHash -Al
 | Install or develop | Install from the plugin marketplace root. The source package also includes the tests, `release.py` and `MAINTAIN.md`. |
 
 The linked workflow guides are in Chinese.
+
+### What changed in 1.1.1
+
+- The [personal non-commercial license](LICENSE) applies to MimiScore. Keep the license and notices with any original package you share.
+- PDF export and checking now use pypdf 7.4.2, pypdfium2 5.16.1 and fontTools 4.69.1 in place of PyMuPDF. Install the new environment in a separate workspace. Finish any ongoing export with its original version.
 
 ### What changed in 1.1.0
 
@@ -56,7 +67,9 @@ The linked workflow guides are in Chinese.
 
 Extract a trusted package to a short local path. Open PowerShell in the top folder of the Windows or source package. For the plugin ZIP, enter `plugins/mimiscore` to run the scripts directly, or follow the Codex installation instructions below.
 
-Use a standard user account and an empty local workspace. The first download is about 298 MiB. The installed environment takes about 909 MiB. Allow at least 4 GiB of free space, plus room for recordings and scores. No global installation of Python, Node.js or MuseScore is required. Follow your computer’s script execution policy.
+Use a standard user account and an empty local workspace. The first setup downloads about 286.5 MiB. The installed environment takes about 881 MiB. Allow at least 4 GiB of free space, plus room for recordings and scores. No global installation of Python, Node.js or MuseScore is required. Follow your computer’s script execution policy.
+
+For PDF titles and credits, make sure a local font covers Chinese characters and permits embedding. Even a song with an English title includes a Chinese transcriber credit. Check the first page of the demo for missing characters.
 
 ~~~powershell
 $mimi = '.\skills\mimiscore\mimiscore.ps1'
@@ -128,6 +141,14 @@ To upgrade, test a backed-up master with the new package in a separate workspace
 
 MimiScore 是一套用于乐队扒谱的 Codex Skill 和 Windows 本地工具。先听完整乐句，再按原录核对演奏动作。从同一份可编辑母稿生成多轨 Guitar Pro、MusicXML、MIDI、A4 总谱与分谱、合奏和分轨回听。吉他和贝斯同时提供五线谱与 TAB。
 
+### 个人使用与分享
+
+根据 [MimiScore Personal Non-Commercial License 1.0](LICENSE)，个人可免费用于非商业用途，也可私下修改供自己使用。仅可免费分享完整、未经修改且保留所有声明的原包。禁止商用，包括提供有偿扒谱服务、售谱等。
+
+源码公开可查，许可未经 OSI 批准，不属于 OSI 定义的开源软件。[第三方组件](NOTICES.md)各自适用其许可。使用 MimiScore 不会自动取得音乐、录音或生成文件的相关权利。分享前请核实授权。
+
+### 模型要求
+
 **开发环境与推荐配置**　开发者使用 Codex 中的 GPT-6.3 Astra 开发了 MimiScore。首次使用时，推荐在 Codex 中选择同款模型，以便沿用开发时的工作流程。其他模型尚未经过同等条件的对照测试。
 
 **从录音完成全流程扒谱，必须使用能直接听音频、看图像的多模态 AI。** 请确认当前对话同时支持这两种输入。
@@ -141,13 +162,13 @@ MimiScore 是一套用于乐队扒谱的 Codex Skill 和 Windows 本地工具。
 
 ### 选择入口
 
-GitHub 用户请在 Releases 的 v1.1.0 中选一个 ZIP。用 `Get-FileHash -Algorithm SHA256` 计算下载文件的哈希，与同版 `SHA256SUMS.txt` 逐项核对。校验清单只覆盖下列三个发行包。
+GitHub 用户请在 Releases 的 v1.1.1 中选一个 ZIP。用 `Get-FileHash -Algorithm SHA256` 计算下载文件的哈希，与同版 `SHA256SUMS.txt` 逐项核对。校验清单只覆盖下列三个发行包。
 
 | 下载文件 | 用途 |
 |---|---|
-| `MimiScore-Windows-1.1.0.zip` | 首次体验。解压后按下方命令运行，或将本地 Skill 交给 Codex |
-| `MimiScore-Plugin-1.1.0.zip` | 安装 Codex 本地插件 `mimiscore@mimiscore-local` |
-| `MimiScore-Source-1.1.0.zip` | 开发、测试和复现构建。对应 v1.1.0 发行提交的源码 |
+| `MimiScore-Windows-1.1.1.zip` | 首次体验。解压后按下方命令运行，或将本地 Skill 交给 Codex |
+| `MimiScore-Plugin-1.1.1.zip` | 安装 Codex 本地插件 `mimiscore@mimiscore-local` |
+| `MimiScore-Source-1.1.1.zip` | 开发、测试和复现构建。对应 v1.1.1 发行提交的源码 |
 
 | 任务 | 从这里开始 |
 |---|---|
@@ -156,6 +177,11 @@ GitHub 用户请在 Releases 的 v1.1.0 中选一个 ZIP。用 `Get-FileHash -Al
 | 复听或修订 | [乐句复核](skills/mimiscore/references/phrases.md) · [母稿格式](skills/mimiscore/references/score.md) · [常用命令](skills/mimiscore/references/commands.md) |
 | 多人协作 | [分工](skills/mimiscore/references/team.md) · [交接](skills/mimiscore/references/crew.md) · [独立听审](skills/mimiscore/references/panel.md) |
 | 安装插件或维护源码 | Plugin ZIP 从市场根目录安装。Source ZIP 另含测试、release.py 和 MAINTAIN.md |
+
+### 1.1.1 的变化
+
+- MimiScore 采用[个人非商业许可](LICENSE)。分享完整原包时，请保留许可和所有声明。
+- PDF 制作与校验改用 pypdf 7.4.2、pypdfium2 5.16.1 和 fontTools 4.69.1，替换 PyMuPDF。请在独立工作区安装新版环境，未完成的导出仍用原版本续跑。
 
 ### 1.1.0 的变化
 
@@ -168,7 +194,9 @@ GitHub 用户请在 Releases 的 v1.1.0 中选一个 ZIP。用 `Get-FileHash -Al
 
 ### 快速体验
 
-解压到可信的短路径。Windows 包或源码包从解压后的顶层文件夹打开 PowerShell。Plugin 包先进入 plugins/mimiscore，或按下文在 Codex 安装。使用普通用户权限，选择本地空目录作为工作区。首次联网约 298 MiB，运行环境约 909 MiB，建议至少留出 4 GiB 再加上音频和谱件空间。无需安装全局 Python、Node 或 MuseScore。若系统限制脚本执行，遵循本机策略。不要运行来源不明的下载包。
+解压到可信的短路径。Windows 包或源码包从解压后的顶层文件夹打开 PowerShell。Plugin 包先进入 plugins/mimiscore，或按下文在 Codex 安装。使用普通用户权限，选择本地空目录作为工作区。首次安装约需下载 286.5 MiB，安装后环境约占 881 MiB，建议至少留出 4 GiB 再加上音频和谱件空间。无需安装全局 Python、Node 或 MuseScore。若系统限制脚本执行，遵循本机策略。不要运行来源不明的下载包。
+
+PDF 标题和署名需要本地可嵌入的中文字体。即使歌名全是英文，扒谱署名也含有中文。请在示例导出后检查首页是否缺字。
 
 ~~~powershell
 $mimi = '.\skills\mimiscore\mimiscore.ps1'

@@ -455,42 +455,9 @@ def _spacing(by_ms, doc, tr, times, pages):
     return sorted(audit, key=lambda r: r["ratio"], reverse=True)
 
 
-def _draw(page, text, font, x, y, size, anchor="left", limit=495):
-    name = "BTHan" if not text.isascii() else "BTLatin"
-    face = font[name]
-    text = " ".join(text.split())
-    size = min(size, limit / max(face.text_length(text, fontsize=1), 1))
-    x -= face.text_length(text, fontsize=size) * {"left": 0, "right": 1, "center": .5}[anchor]
-    page.insert_font(fontname=name, fontbuffer=face.buffer)
-    page.insert_text((x, y), text, fontname=name, fontsize=size)
-
-
 def _publish(src, dest, doc, tr, pages):
-    import pymupdf as pdf
-    font = {"BTHan": pdf.Font("china-s"), "BTLatin": pdf.Font("tiro")}
-    with pdf.open(src) as d:
-        if len(d) != pages[-1]:
-            raise ValueError(f"{dest.name} · 乐谱页码与实页不符")
-        for k, page in enumerate(d):
-            if abs(page.rect.width / MM - 210) > .4 or abs(page.rect.height / MM - 297) > .4:
-                raise ValueError(f"{dest.name} · 页面不是 A4")
-            page.set_mediabox(pdf.Rect(0, 0, 210 * MM, 297 * MM))
-            mid = page.rect.width / 2
-            if k == 0:
-                _draw(page, doc["title"], font, mid, 56, 22, "center")
-                _draw(page, " · ".join(filter(None, [doc.get("artist"), doc["edition"]])),
-                      font, 194*MM, 75, 10, "right", 360)
-                _draw(page, "扒谱   " + doc["transcriber"], font, 194*MM, 90, 10, "right", 360)
-                if tr:
-                    _draw(page, tr["name"], font, 16*MM, 90, 12, limit=125)
-            _draw(page, str(k+1), font, mid, 286*MM, 10, "center")
-        toc = [[1, str(b["label"]), pages[k]] for k, b in enumerate(doc["bars"]) if b.get("label")]
-        if not toc:
-            toc = [[1, doc["title"], 1]]
-        d.set_toc(toc)
-        d.set_metadata(dict(title=doc["title"], author=doc["transcriber"], subject=doc["edition"]))
-        d.subset_fonts()
-        d.save(dest, garbage=4, deflate=True)
+    from .pdf_publish import publish
+    return publish(src, dest, doc, tr, pages)
 
 
 def _tab_gaps(page, minimum, drawings=None):
@@ -589,37 +556,6 @@ def _fret_anchors(doc, tracks, starts):
     return anchors
 
 
-def _text_mask(page, scale, spans, where):
-    """Repaint only the converter's embedded Identity-H glyphs on a blank page.
-
-    A white rectangle can hide PDF text without changing the text trace.
-    Copy the page's font resources in memory and discard all drawing operators,
-    including any later overprint. Do not modify either file being compared.
-    """
-    import pymupdf as pdf
-    import numpy as np
-    fonts = {name: key for _, _, _, name, key, enc in page.get_fonts()
-             if enc == "Identity-H" and re.fullmatch(r"F[0-9]+", key)}
-    stream = []
-    for span in spans:
-        font = fonts.get(span["font"])
-        if not font or span["dir"] != (1.0, 0.0):
-            raise ValueError(f"{where} · TAB 字体或方向与制版环境不符")
-        for _, gid, (x, y), _ in span["chars"]:
-            stream.append(f'BT /{font} {span["size"]:.5f} Tf 1 0 0 1 {x:.5f} '
-                          f'{page.rect.height-y:.5f} Tm <{gid:04X}> Tj ET\n')
-    with pdf.open() as blank:
-        blank.insert_pdf(page.parent, from_page=page.number, to_page=page.number,
-                         links=False, annots=False)
-        target = blank[0]
-        ref = blank.get_new_xref()
-        blank.update_object(ref, "<<>>")
-        blank.update_stream(ref, "".join(stream).encode("ascii"))
-        target.set_contents(ref)
-        pix = target.get_pixmap(matrix=pdf.Matrix(scale, scale), colorspace=pdf.csGRAY)
-        return np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width)
-
-
 def _tab_proof(page, values, scale, anchors, staff, by_ms, starts, times, doc, first, where, marks):
     """Independent onset positions, plus final ink coverage of each rendered digit."""
     labels = {tuple(box) for m in marks for box in m["line_boxes_pt"]}
@@ -648,7 +584,8 @@ def _tab_proof(page, values, scale, anchors, staff, by_ms, starts, times, doc, f
             checked += 1
     if not spans:
         return dict(attacks=checked, glyphs=0)
-    mask = _text_mask(page, scale, spans, where)
+    from .pdf_proof import text_mask
+    mask = text_mask(page, scale, spans, where)
     glyphs = 0
     for span in spans:
         for code, _, _, box in span["chars"]:
@@ -703,30 +640,32 @@ def _mark_proof(page, values, scale, marks, staff, by_ms, starts, times, doc, fi
 
 
 def _proof(dest, doc, tr, pages, elements, gap, opt, source, marks, by_ms, times):
-    import pymupdf as pdf
+    from pypdf import PdfReader
+    from .pdf_proof import Page, original_pixels
     import numpy as np
     book, turns = [], []
     num = int(not is_pickup(doc))
     tracks = [tr] if tr else doc["tracks"]
     starts = starts_of(doc)
     anchors = _fret_anchors(doc, tracks, starts)
-    with pdf.open(dest) as d, pdf.open(source) as raw:
+    with PdfReader(dest) as final, PdfReader(source) as original:
+        d, raw = final.pages, original.pages
         if len(d) != pages[-1] or len(raw) != len(d):
             raise ValueError(f"{dest.name} · 发布后实页数不符")
-        for index, page in enumerate(d, 1):
+        for index, obj in enumerate(d, 1):
+            page = Page(obj, index-1)
             where = f"{dest.name} · 第 {index} 页"
             if abs(page.rect.width-210*MM) > .1 or abs(page.rect.height-297*MM) > .1:
                 raise ValueError(f"{where} · 发布后页面不是 A4")
             ids = [i for i, v in enumerate(pages) if v == index]
             scale = min(1640 / page.rect.width, 2360 / page.rect.height)
-            pix = page.get_pixmap(matrix=pdf.Matrix(scale, scale), colorspace=pdf.csGRAY)
-            values = np.frombuffer(pix.samples_mv, dtype=np.uint8).reshape(pix.height, pix.width)
+            values = page.pixels(scale)
             rows = np.flatnonzero(values.min(axis=1) < 192)
             cols = np.flatnonzero(values.min(axis=0) < 192)
             if not rows.size or not cols.size:
                 raise ValueError(f"{dest.name} · 第 {index} 页无内容")
             margins = [round(float(n) / scale / MM, 2) for n in
-                       (cols[0], rows[0], pix.width - 1 - cols[-1], pix.height - 1 - rows[-1])]
+                       (cols[0], rows[0], values.shape[1] - 1 - cols[-1], values.shape[0] - 1 - rows[-1])]
             if min(margins) < 1:
                 raise ValueError(f"{dest.name} · 第 {index} 页有裁切风险 {margins}")
             drawings = page.get_drawings()
@@ -734,14 +673,20 @@ def _proof(dest, doc, tr, pages, elements, gap, opt, source, marks, by_ms, times
             visible = _mark_proof(page, values, scale, marks, staff, by_ms, starts, times, doc, num, where)
             # _publish only adds header and footer. Compare rendered pixels
             # independently of text extraction, including partially erased notes.
-            original = raw[index-1]
-            original.set_mediabox(pdf.Rect(0, 0, 210*MM, 297*MM))
-            before = original.get_pixmap(matrix=pdf.Matrix(scale, scale), colorspace=pdf.csGRAY)
-            original_ink = np.frombuffer(before.samples_mv, dtype=np.uint8).reshape(before.height, before.width)
+            original_ink = original_pixels(raw[index-1], scale)
             body = slice(round(96*scale) if index == 1 else 0, round(797*scale))
             if (values.shape != original_ink.shape or np.any(values > original_ink)
                     or not np.array_equal(values[body], original_ink[body])):
                 raise ValueError(f"{where} · 发布后正文与制版页渲染不符，检查遮挡或残缺")
+            # Require new visible ink in each reserved band, even if PDF text
+            # extraction still returns a title hidden under a white rectangle.
+            regions = [(797, 827, "页码")]
+            if index == 1:
+                regions += [(28, 61, "标题"), (63, 77, "版本"), (79, 96, "署名")]
+            for start, stop, label in regions:
+                region = slice(round(start*scale), round(stop*scale))
+                if not np.any((values[region] < 192) & (original_ink[region] >= 192)):
+                    raise ValueError(f"{where} · {label}缺失或被遮挡")
             book.append(dict(page=index, bars=[ids[0]+num, ids[-1]+num],
                              systems=len({elements[i].get("y") for i in ids}),
                              staves_checked=sum(len(s) for s in staff.values()),
@@ -749,7 +694,7 @@ def _proof(dest, doc, tr, pages, elements, gap, opt, source, marks, by_ms, times
                              visible_bends_slides=[m for m in visible if m["gesture"]],
                              margins_mm_LTRB=margins,
                              widths_mm=[round(float(elements[i].get("sx")) / 200 / MM, 2) for i in ids],
-                             screen_sha256=hashlib.sha256(pix.samples_mv).hexdigest()))
+                             screen_sha256=hashlib.sha256(values.tobytes()).hexdigest()))
             if any(t["kind"] in STRINGS for t in tracks):
                 book[-1]["tab_ink"] = _tab_proof(page, values, scale, anchors, staff, by_ms, starts,
                                                  times, doc, num, where, visible)

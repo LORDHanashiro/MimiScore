@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_pdf5 import exercise
+from test_pdf5 import cover_page, exercise, first_page, span_text
 from band import notation
 from band.model import validate
 
@@ -43,27 +43,23 @@ class PrePublication(unittest.TestCase):
         self.assertGreaterEqual(self.details[0]["tab_ink"]["glyphs"], 5)
 
     def test_source_text_survives_but_ink_does_not(self):
-        import pymupdf as pdf
         doc, tr, pages, elements, gap, opt, original, *args = self.args
-        for name, char, why in [("number", "7", "TAB 品位"), ("dash", "H", "击勾弦")]:
+        for name, char, font, why in [("number", "7", "FreeSans", "TAB 品位"),
+                                      ("dash", "H", "Italic", "击勾弦")]:
             with self.subTest(case=name):
                 src = self.folder / (name + "-source.pdf")
                 dst = self.folder / (name + ".pdf")
-                with pdf.open(original) as book:
-                    page = book[0]
-                    area = next(pdf.Rect(word[:4]) for word in page.get_text("words") if word[4] == char)
-                    if char == "7":
-                        area.y0 += 1
-                    else:
-                        area.y1 -= .25
-                    page.draw_rect(area, color=None, fill=(1, 1, 1))
-                    if char == "H":
-                        dash = pdf.Rect(area.x0, area.y0 + 3, area.x1, area.y0 + 4.8)
-                        page.draw_rect(dash, color=None, fill=(0, 0, 0))
-                    book.save(src)
+                x, y, right, bottom = next(s["bbox"] for s in first_page(original).get_texttrace()
+                                           if font in s["font"] and span_text(s) == char)
+                if char == "7":
+                    cover_page(original, src, (x, y + 1, right, bottom))
+                else:
+                    cover_page(original, src, (x, y, right, bottom - .25),
+                               dash=(x, y + 3, right, y + 4.8))
                 notation._publish(src, dst, doc, tr, pages)
-                with pdf.open(dst) as book:
-                    self.assertIn(char, [word[4] for word in book[0].get_text("words")])
+                # The title also says H. Check the actual TAB label survives.
+                self.assertIn(char, [span_text(s) for s in first_page(dst).get_texttrace()
+                                     if font in s["font"]])
                 with self.assertRaisesRegex(ValueError, why):
                     notation._proof(dst, doc, tr, pages, elements, gap, opt, src, *args)
 

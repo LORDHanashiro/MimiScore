@@ -103,14 +103,18 @@ def extract_tools(root, cache, packages, tmp):
         kind = pkg["kind"]
         archive = cache / pkg["file"]
         if kind == "wheel":
-            # This lock contains flat wheels only. No installation hooks or pip.
+            # Flat wheels plus the pinned fontTools manual. No hooks or pip.
             with zipfile.ZipFile(archive) as z:
                 for item in z.infolist():
                     if item.is_dir():
                         continue
-                    require(not item.filename.split("/")[0].endswith(".data"),
-                            "Wheel requires a new installation layout")
-                    dest = safe_target(root / "python/Lib/site-packages", item.filename)
+                    if item.filename.split("/")[0].endswith(".data"):
+                        manual = f'fonttools-{pkg["version"]}.data/data/share/man/man1/ttx.1'
+                        require(pkg["name"] == "fonttools" and item.filename == manual,
+                                "Wheel requires a new installation layout")
+                        dest = root / "python/share/man/man1/ttx.1"
+                    else:
+                        dest = safe_target(root / "python/Lib/site-packages", item.filename)
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     with z.open(item) as src, dest.open("xb") as dst:
                         shutil.copyfileobj(src, dst)
@@ -142,7 +146,9 @@ def smoke(root, packages):
     import imageio_ffmpeg
     import mido
     import numpy as np
-    import pymupdf
+    from pypdf import PdfReader, PdfWriter
+    import pypdfium2 as pdfium
+    from fontTools import subset
     import scipy.signal
     import soundfile
 
@@ -161,8 +167,17 @@ def smoke(root, packages):
     y, sr = soundfile.read(wave)
     require(sr == 8000 and scipy.signal.resample_poly(y, 2, 1).size == 256, "Audio check failed")
     require(mido.Message("note_on", note=60).bytes()[1] == 60, "MIDI check failed")
-    with pymupdf.open() as doc:
-        require(doc.new_page(width=32, height=32).get_pixmap().width == 32, "PDF check failed")
+    data = io.BytesIO()
+    writer = PdfWriter()
+    writer.add_blank_page(width=32, height=32)
+    writer.write(data)
+    require(len(PdfReader(data).pages) == 1 and subset.Subsetter, "PDF writer check failed")
+    with pdfium.PdfDocument(data.getvalue()) as doc:
+        page = doc[0]
+        image = page.render(grayscale=True)
+        require(image.width == 32, "PDF renderer check failed")
+        image.close()
+        page.close()
     exe = Path(imageio_ffmpeg.get_ffmpeg_exe()).resolve()
     require(exe.is_relative_to(py), "Local FFmpeg unavailable")
     subprocess.run([exe, "-version"], check=True, stdout=subprocess.DEVNULL,

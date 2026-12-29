@@ -1,3 +1,5 @@
+# MimiScore | Free for personal, non-commercial use only. See LICENSE.
+# MimiScore | 仅限个人非商业用途免费使用。详见 LICENSE。
 """MimiScore CLI. Relative data paths are rooted at the selected workspace."""
 import argparse,os,sys,json
 from pathlib import Path

@@ -1,4 +1,6 @@
 ﻿#requires -Version 5.1
+# MimiScore | Free for personal, non-commercial use only. See LICENSE.
+# MimiScore | 仅限个人非商业用途免费使用。详见 LICENSE。
 $ErrorActionPreference='Stop'
 if ($args.Count -lt 2 -or [string]::IsNullOrWhiteSpace($args[0])) { throw '用法：.\mimiscore.ps1 工作区 命令 [参数]。首次试用 .\mimiscore.ps1 .\练习 demo A 版本01' }
 $ws=$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath([string]$args[0])

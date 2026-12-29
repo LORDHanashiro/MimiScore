@@ -1,7 +1,7 @@
 {
   "format": 1,
   "installed": {
-    "python": "Hv86gUElByX/3g/hW5003mrsOI8wupvijOorZc55Mcw=",
+    "python": "Lz2gTE/DHxrrp0R3Oe/LsHni1t37WrdOn9UQwZnyJpI=",
     "muse": "CnHLGRhkVgltSx0qxtzeMtyTL2kmY5TPdf5jODjtVIQ=",
     "node": "5A85zuvq3G3ci9WUEshxCUkjV5aOAw+5JTbQOUEUhfM=",
     "node_modules": "yWQtOp5nUEE/Gzi+w+CSM5gEBn+Y2UqHJrZeLfByvog="
@@ -119,14 +119,36 @@
     },
     {
       "kind": "wheel",
-      "name": "pymupdf",
-      "version": "1.26.7",
-      "purpose": "PDF 逐页核验",
-      "license": "AGPL-3.0 or commercial",
-      "file": "pymupdf-1.26.7-cp310-abi3-win_amd64.whl",
-      "size": 18405952,
-      "sha256": "425b1befe40d41b72eb0fe211711c7ae334db5eb60307e9dd09066ed060cceba",
-      "url": "https://files.pythonhosted.org/packages/dd/c3/d0047678146c294469c33bae167c8ace337deafb736b0bf97b9bc481aa65/pymupdf-1.26.7-cp310-abi3-win_amd64.whl"
+      "name": "pypdf",
+      "version": "7.4.2",
+      "purpose": "PDF 排版与结构读取",
+      "license": "BSD-3-Clause",
+      "file": "pypdf-7.4.2-py3-none-any.whl",
+      "size": 441183,
+      "sha256": "50c057d2928b337757944aff50d9da4f72666381f9f94f3684f490f1380bd3f7",
+      "url": "https://files.pythonhosted.org/packages/22/9e/d1dfa9f3fe72390050fff365c34137aab93f9d46771046fdd33ba0281ada/pypdf-7.4.2-py3-none-any.whl"
+    },
+    {
+      "kind": "wheel",
+      "name": "pypdfium2",
+      "version": "5.16.1",
+      "purpose": "PDFium 谱面渲染",
+      "license": "Apache-2.0 OR BSD-3-Clause + PDFium and third-party notices",
+      "file": "pypdfium2-5.16.1-py3-none-win_amd64.whl",
+      "size": 4294249,
+      "sha256": "90e3484ee3eec10daddf2d1509e7d7bd06e845437b76941e870720633df13391",
+      "url": "https://files.pythonhosted.org/packages/27/50/73023b28115d518e2e6a5b8f55e597bc6f64302bedc0fb80abb90fbe2e1c/pypdfium2-5.16.1-py3-none-win_amd64.whl"
+    },
+    {
+      "kind": "wheel",
+      "name": "fonttools",
+      "version": "4.69.1",
+      "purpose": "字体嵌入检查与子集化",
+      "license": "MIT + bundled notices",
+      "file": "fonttools-4.69.1-cp311-cp311-win_amd64.whl",
+      "size": 1862650,
+      "sha256": "0bac72578753c83e902f44be7c881b8b415569da7ce815a192603729ef30eba8",
+      "url": "https://files.pythonhosted.org/packages/b4/cc/75327e90a05b203871a602f014cd0bcdebda1636cbbc1f5fe2e0879e7377/fonttools-4.69.1-cp311-cp311-win_amd64.whl"
     },
     {
       "kind": "node",

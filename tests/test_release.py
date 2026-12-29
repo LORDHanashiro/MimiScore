@@ -30,6 +30,28 @@ class Packaging(unittest.TestCase):
                 self.assertNotIn(legacy, name.lower())
                 self.assertNotIn(legacy.encode(), data.lower(), name)
 
+    def test_license_and_pdf_distribution(self):
+        files, shared, info = release.load()
+        plugin = release.plugin_files(shared)
+        license_text = files['LICENSE'].decode()
+        self.assertLess(license_text.index('Personal Non-Commercial'), license_text.index('个人非商业'))
+        self.assertEqual(plugin['plugins/mimiscore/LICENSE'], files['LICENSE'])
+        for view in (shared, plugin):
+            self.assertEqual(view['LICENSE'], files['LICENSE'])
+            for label in ('README.md', 'TRIAL.md', 'NOTICES.md'):
+                self.assertIn(b'(LICENSE)', view[label])
+        for label in ('SKILL.md', 'mimiscore.ps1', 'scripts/mimiscore.py', 'environment/setup.ps1'):
+            text = shared[release.PREFIX+label].decode('utf-8-sig')
+            self.assertLess(text.index('personal, non-commercial'), text.index('仅限个人非商业'))
+        spec = json.loads(shared[release.PREFIX+'environment/windows-x64.lock.json'])
+        packages = {item['name'].lower() for item in spec['packages']}
+        self.assertTrue({'pypdf', 'pypdfium2', 'fonttools'} <= packages)
+        self.assertNotIn('pymupdf', packages)
+        for name, data in shared.items():
+            if name.endswith(('.py', '.ps1', '.json')):
+                for removed in (b'pymupdf', b'import fitz', b'from fitz'):
+                    self.assertNotIn(removed, data.lower(), name)
+
     def test_version_and_package_views(self):
         files,shared,info=release.load()
         plugin=release.plugin_files(shared)

@@ -17,7 +17,7 @@ VERSION_PATTERN = re.compile(rf'{NUMBER}\.{NUMBER}\.{NUMBER}(?:-rc\.{NUMBER})?')
 GUIDES = """commands crew exchange hearing inputs layers layout observations
             panel phrases print research score session team""".split()
 MODULES = """actions analysis bandscribe bundle crew disputes exchange fetch fixtures
-             gpif intake layers listen_queue model notation notation_xml observer panel
+             gpif intake layers listen_queue model notation notation_xml observer panel pdf_proof pdf_publish
              pipeline playback_check relisten render review stems team""".split()
 TESTS = """actions7 audio crew8 evidence6 exchange8 fetch gp gp4 gp5 gp6 gp7 intake
            integrity layers8 panel8 paper7 pdf5 pdf6 print4 release review sound4
@@ -33,7 +33,7 @@ def approved_files():
         *(f'scripts/band/{s}.py' for s in MODULES),
         *(f'scripts/band/{s}.cjs' for s in ('gp', 'gp-container', 'gp-plan', 'intake')),
     ]
-    shared = {'README.md', 'TRIAL.md', 'NOTICES.md', 'plugin.json', *(PREFIX+p for p in runtime)}
+    shared = {'LICENSE', 'README.md', 'TRIAL.md', 'NOTICES.md', 'plugin.json', *(PREFIX+p for p in runtime)}
     source = {'release.py', 'MAINTAIN.md', '.gitignore', '.gitattributes',
               *(f'tests/test_{s}.py' for s in TESTS)}
     return shared, source
@@ -111,8 +111,15 @@ def plugin_files(shared):
     files['.agents/plugins/marketplace.json'] = encoded(market)
     files[root+'.codex-plugin/plugin.json'] = shared['plugin.json']
     # The marketplace root has no skills/ folder. Link to the actual package.
+    files['LICENSE'] = shared['LICENSE']
     files['README.md'] = (
         '# MimiScore Plugin '+json.loads(shared['plugin.json'])['version']+'\n\n'
+        'Free for personal, non-commercial use only. [License](LICENSE) · [Notices](NOTICES.md)\n\n'
+        'Full transcription requires a multimodal AI that can hear audio and see images. '
+        'We developed and recommend MimiScore with GPT-6.3 Astra in Codex.\n\n'
+        f'Run the local marketplace commands in the [guide]({root}README.md) from this folder. '
+        f'Keep it in place. For the [trial]({root}TRIAL.md), start in `{root}`.\n\n'
+        '仅限个人非商业用途免费使用。[许可](LICENSE) · [声明](NOTICES.md)\n\n'
         '开发者使用 Codex 中的 GPT-6.3 Astra 开发本项目。推荐在 Codex 中选择同款模型。\n\n'
         '**完整扒谱必须使用能直接听音频、看图像的多模态 AI。** 安装插件不会增加模型的输入能力。\n\n'
         f'先读[使用说明]({root}README.md)和[分发边界]({root}NOTICES.md)。\n\n'
@@ -149,6 +156,7 @@ def build(out):
     check(not out.is_relative_to(BASE), 'build outside source')
     out.mkdir(parents=True,exist_ok=False)
     report = {'product':info['interface']['displayName'],'version':v,'status':'candidate' if '-rc.' in v else 'local',
+              'license':'MimiScore Personal Non-Commercial License 1.0',
               'shared':{k:digest(b) for k,b in shared.items()},'archives':{}}
     for label,content in variants.items():
         stem = 'MimiScore-'+label+'-'+v

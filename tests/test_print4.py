@@ -112,7 +112,7 @@ class PrintFour(unittest.TestCase):
                         _cost(pages, elements, gap, doc, opt, set()))
 
     def test_touching_tab_brackets(self):
-        from pymupdf import Point
+        from band.pdf_proof import Point
 
         def bracket(x, w):
             a, b, c, d = Point(x, 1), Point(x+w, 2), Point(x+w, 6), Point(x, 7)

@@ -1,7 +1,7 @@
 {
   "name": "mimiscore",
-  "version": "1.1.0",
-  "description": "完整扒谱必须使用能直接听音频、看图像的多模态 AI。推荐沿用开发者的 Codex + GPT-6.3 Astra。支持乐队听写、独立审谱、GP、A4 总分谱和分轨回听。",
+  "version": "1.1.1",
+  "description": "Free for personal, non-commercial use only. 仅限个人非商业用途免费使用。完整扒谱必须使用能直接听音频、看图像的多模态 AI。推荐沿用开发者的 Codex + GPT-6.3 Astra。支持乐队听写、独立审谱、GP、A4 总分谱和分轨回听。",
   "skills": "./skills/",
   "interface": {
     "displayName": "MimiScore",

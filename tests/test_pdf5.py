@@ -13,6 +13,40 @@ from band import notation
 from band.model import validate
 
 
+def first_page(path):
+    from pypdf import PdfReader
+    from band.pdf_proof import Page
+
+    return Page(PdfReader(path).pages[0], 0)
+
+
+def span_text(span):
+    return "".join(chr(c[0]) for c in span["chars"])
+
+
+def cover_page(src, dest, rect, dash=None):
+    """Mask ink on page one without changing the underlying text or fonts."""
+    from pypdf import PdfWriter
+    from pypdf.generic import DecodedStreamObject
+
+    book = PdfWriter(clone_from=src)
+    page = book.pages[0]
+
+    def fill(box, gray):
+        x, y, right, bottom = box
+        base = float(page.mediabox.top) - bottom
+        return f"{gray} g {x:.5f} {base:.5f} {right-x:.5f} {bottom-y:.5f} re f\n".encode("ascii")
+
+    # Restore default page coordinates before overprinting the converter's artwork.
+    overlay = fill(rect, 1)
+    if dash is not None:
+        overlay += fill(dash, 0)
+    stream = DecodedStreamObject()
+    stream.set_data(b"q\n" + page.get_contents().get_data() + b"\nQ\nq\n" + overlay + b"Q\n")
+    page.replace_contents(stream)
+    book.write(dest)
+
+
 def exercise():
     tracks = [dict(id=name, kind="guitar", name="Guitar", program=25, tuning=[40, 45, 50, 55, 59, 64])
               for name in ("marked", "plain")]
@@ -97,12 +131,13 @@ class PrintedPages(unittest.TestCase):
                              [(1, "H"), (2, "P")])
 
     def test_reject_masked_pages_and_hidden_characters(self):
-        import pymupdf as pdf
         label = self.reports["marked"]["pages"][0]["visible_legato"][0]
         second = self.books["plain"][4][1]
         y, height = (float(second.get(key))/200 for key in ("y", "sy"))
         for case, name, rect, error in [
             ("blank", "plain", (0, 0, 595, 842), "无内容"),
+            ("no_title", "plain", (0, 26, 595, 62), "标题"),
+            ("no_number", "plain", (0, 797, 595, 831), "页码"),
             ("title_only", "full", (0, 96, 595, 795), "正文谱线"),
             ("second_system", "plain", (0, y-10, 595, y+height+10), "正文谱线"),
             ("letter", "marked", label["bbox_pt"], "击勾弦"),
@@ -110,24 +145,41 @@ class PrintedPages(unittest.TestCase):
             with self.subTest(case=case):
                 original, *args = self.books[name]
                 damaged = self.path / (case+".pdf")
-                with pdf.open(original) as book:
-                    book[0].draw_rect(rect, color=None, fill=(1, 1, 1))
-                    book.save(damaged)
+                cover_page(original, damaged, rect)
                 with self.assertRaisesRegex(ValueError, error):
                     notation._proof(damaged, *args)
 
+    def test_publication_metadata_and_multilingual_text(self):
+        from pypdf import PdfReader
+        _, doc, tr, pages, _, _, _, raw, *_ = self.books["plain"]
+        doc = dict(doc, title="试奏 (A) / テスト", transcriber="乐手", edition="修订版")
+        dest = self.path / "unicode.pdf"
+        notation._publish(raw, dest, doc, tr, pages)
+        reader = PdfReader(dest)
+        self.assertEqual(reader.metadata.title, doc["title"])
+        self.assertEqual(reader.metadata.author, doc["transcriber"])
+        self.assertEqual(reader.metadata.subject, doc["edition"])
+        labels = [b["label"] for b in doc["bars"] if b.get("label")]
+        self.assertEqual([item.title for item in reader.outline], labels or [doc["title"]])
+        text = reader.pages[0].extract_text()
+        for label in (doc["title"], doc["edition"], doc["transcriber"]):
+            self.assertIn(label, text)
+        with self.assertRaisesRegex(ValueError, "U\\+10FFFF"):
+            notation._publish(raw, self.path / "missing.pdf",
+                              dict(doc, title=chr(0x10FFFF)), tr, pages)
+
     def test_reject_incomplete_book_and_small_erasures(self):
-        import pymupdf as pdf
+        from pypdf import PdfWriter
+
         original, *args = self.books["plain"]
-        with pdf.open(original) as book:
-            book.delete_page(1)
-            book.save(self.path / "short.pdf")
+        book = PdfWriter(clone_from=original)
+        del book.pages[1]
+        book.write(self.path / "short.pdf")
         with self.assertRaisesRegex(ValueError, "实页数"):
             notation._proof(self.path / "short.pdf", *args)
-        with pdf.open(original) as book:
-            fret = next(s for s in book[0].get_texttrace() if s["font"] == "FreeSans")
-            book[0].draw_rect(fret["bbox"], color=None, fill=(1, 1, 1))
-            book.save(self.path / "fret.pdf")
+        fret = next(s for s in first_page(original).get_texttrace()
+                    if s["font"] == "FreeSans" and span_text(s).isdecimal())
+        cover_page(original, self.path / "fret.pdf", fret["bbox"])
         with self.assertRaisesRegex(ValueError, "渲染不符"):
             notation._proof(self.path / "fret.pdf", *args)
 
